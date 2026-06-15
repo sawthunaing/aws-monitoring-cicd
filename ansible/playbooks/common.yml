@@ -1,0 +1,9 @@
+---
+# Baseline on EVERY host + node_exporter (CPU / RAM / storage metrics)
+- name: Baseline config and node_exporter on all hosts
+  hosts: exporters
+  roles:
+    - role: common
+      tags: [common]
+    - role: node_exporter
+      tags: [node_exporter, monitoring]

@@ -1,0 +1,17 @@
+# OPTIONAL dynamic inventory (recommended once CloudFormation is running).
+# Groups EC2 instances automatically by their "Role" tag.
+# Use with:  ansible-inventory -i inventory/aws_ec2.yml --graph
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-1
+filters:
+  instance-state-name: running
+  tag:Project: monitoring-lab
+keyed_groups:
+  - key: tags.Role          # tag instances Role=monitoring|app|db|file|gitlab
+    prefix: ""
+    separator: ""
+hostnames:
+  - private-ip-address
+compose:
+  ansible_host: private_ip_address

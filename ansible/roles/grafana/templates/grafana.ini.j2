@@ -1,0 +1,11 @@
+# Managed by Ansible
+[server]
+http_port = {{ grafana_port }}
+# root_url is the public URL (set to your EIP / domain when known)
+
+[security]
+admin_user = {{ grafana_admin_user }}
+admin_password = {{ grafana_admin_password }}
+
+[auth.anonymous]
+enabled = {{ 'true' if grafana_allow_anonymous else 'false' }}

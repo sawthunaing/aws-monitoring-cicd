@@ -1,0 +1,89 @@
+---
+- name: Import MySQL GPG key (AL2023)
+  ansible.builtin.rpm_key:
+    key: https://repo.mysql.com/RPM-GPG-KEY-mysql-2023
+    state: present
+
+- name: Add MySQL community repo (AL2023)
+  ansible.builtin.yum_repository:
+    name: mysql80-community
+    description: MySQL 8.0 Community Server
+    baseurl: https://repo.mysql.com/yum/mysql-8.0-community/el/9/$basearch/
+    gpgcheck: true
+    gpgkey: https://repo.mysql.com/RPM-GPG-KEY-mysql-2023
+    enabled: true
+
+- name: Install MySQL server
+  ansible.builtin.package:
+    name: mysql-community-server
+    state: present
+
+- name: Start and enable MySQL
+  ansible.builtin.service:
+    name: mysqld
+    state: started
+    enabled: true
+
+- name: Apply MySQL config (enables slow query log)
+  ansible.builtin.template:
+    src: my.cnf.j2
+    dest: /etc/my.cnf.d/lab.cnf
+    mode: "0644"
+  notify: restart mysql
+
+# TODO: secure installation, set root password (use community.mysql.mysql_user)
+
+- name: Install pip and PyMySQL (required by community.mysql)
+  ansible.builtin.package:
+    name:
+      - python3-pip
+    state: present
+
+- name: Install PyMySQL Python library
+  ansible.builtin.pip:
+    name: PyMySQL
+    state: present
+
+- name: Find MySQL temporary root password from log
+  ansible.builtin.shell: "grep 'temporary password' /var/log/mysqld.log | awk '{print $NF}' | tail -1"
+  register: mysql_temp_pw
+  changed_when: false
+
+- name: Check if root password already set (idempotency marker)
+  ansible.builtin.stat:
+    path: /root/.mysql_configured
+  register: mysql_configured
+
+- name: Set MySQL root password on first run
+  ansible.builtin.shell: >
+    mysql --connect-expired-password -uroot -p'{{ mysql_temp_pw.stdout }}'
+    -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ mysql_root_password }}';"
+  when: not mysql_configured.stat.exists
+  no_log: false
+
+- name: Write root credentials file for future logins
+  ansible.builtin.copy:
+    dest: /root/.my.cnf
+    content: |
+      [client]
+      user=root
+      password={{ mysql_root_password }}
+    mode: "0600"
+  when: not mysql_configured.stat.exists
+  no_log: true
+
+- name: Mark root as configured
+  ansible.builtin.file:
+    path: /root/.mysql_configured
+    state: touch
+  when: not mysql_configured.stat.exists
+
+- name: Create read-only exporter user for mysqld_exporter
+  community.mysql.mysql_user:
+    name: "{{ mysql_exporter_user }}"
+    password: "{{ mysql_exporter_password }}"
+    priv: "*.*:PROCESS,REPLICATION CLIENT,SELECT"
+    host: "localhost"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"

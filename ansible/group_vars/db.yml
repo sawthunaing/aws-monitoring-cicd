@@ -1,0 +1,12 @@
+---
+# MySQL settings
+mysql_root_password: "ChangeMe_RootPassword!"
+
+# Dedicated read-only user that mysqld_exporter uses to scrape metrics
+mysql_exporter_user: "exporter"
+mysql_exporter_password: "ChangeMe_ExporterPassword!"
+
+# Slow query log — required for the Grafana slow-query panel
+mysql_slow_query_log: true
+mysql_slow_query_log_file: "/var/log/mysql/slow.log"
+mysql_long_query_time: 1   # seconds; queries slower than this are logged

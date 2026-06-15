@@ -1,0 +1,20 @@
+---
+# 1) Prepare the database (runs on the DB host)
+- name: Prepare app database and users
+  hosts: db
+  become: true
+  roles:
+    - role: db_appsetup
+      tags: [dbsetup]
+
+# 2) Build runtime + migrate + deploy the app (runs on the app host)
+- name: Deploy LabApp to the app server
+  hosts: app
+  become: true
+  roles:
+    - role: dotnet_runtime
+      tags: [runtime]
+    - role: ef_migrations
+      tags: [migrate]
+    - role: dotnet_app
+      tags: [app]

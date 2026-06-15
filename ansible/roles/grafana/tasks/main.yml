@@ -1,0 +1,67 @@
+---
+- name: Add Grafana yum repo
+  ansible.builtin.yum_repository:
+    name: grafana
+    description: Grafana
+    baseurl: https://rpm.grafana.com
+    gpgcheck: true
+    gpgkey: https://rpm.grafana.com/gpg.key
+
+- name: Install Grafana
+  ansible.builtin.package:
+    name: grafana
+    state: present
+
+- name: Configure Grafana (admin password, public access)
+  ansible.builtin.template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    mode: "0640"
+  notify: restart grafana
+
+- name: Ensure provisioning directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: "0755"
+  loop:
+    - "{{ grafana_provisioning_dir }}/datasources"
+    - "{{ grafana_provisioning_dir }}/dashboards"
+    - "{{ grafana_dashboards_dir }}"
+
+- name: Provision Prometheus datasource
+  ansible.builtin.template:
+    src: datasource.yml.j2
+    dest: "{{ grafana_provisioning_dir }}/datasources/prometheus.yml"
+    mode: "0644"
+  notify: restart grafana
+
+- name: Provision the dashboard provider (loads JSON from disk)
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: "{{ grafana_provisioning_dir }}/dashboards/lab.yml"
+    mode: "0644"
+  notify: restart grafana
+
+- name: Deploy dashboard JSON (CPU, RAM, storage, MySQL slow queries)
+  ansible.builtin.copy:
+    src: "dashboards/{{ item }}"
+    dest: "{{ grafana_dashboards_dir }}/{{ item }}"
+    owner: grafana
+    group: grafana
+    mode: "0644"
+  loop:
+    - cpu.json
+    - memory.json
+    - storage.json
+    - mysql.json
+    - dotnet-api.json
+  notify: restart grafana
+
+- name: Enable and start Grafana
+  ansible.builtin.service:
+    name: grafana-server
+    state: started
+    enabled: true

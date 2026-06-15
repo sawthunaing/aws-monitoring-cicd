@@ -1,0 +1,37 @@
+---
+# Downloads mysqld_exporter, writes a .my.cnf with the exporter creds,
+# installs a systemd unit on :{{ mysqld_exporter_port }}, starts it.
+# This exporter is what produces mysql_global_status_slow_queries etc.
+
+- name: Download and unpack mysqld_exporter
+  ansible.builtin.unarchive:
+    src: "https://github.com/prometheus/mysqld_exporter/releases/download/v{{ mysqld_exporter_version }}/mysqld_exporter-{{ mysqld_exporter_version }}.linux-amd64.tar.gz"
+    dest: /tmp
+    remote_src: true
+
+- name: Install binary
+  ansible.builtin.copy:
+    src: "/tmp/mysqld_exporter-{{ mysqld_exporter_version }}.linux-amd64/mysqld_exporter"
+    dest: /usr/local/bin/mysqld_exporter
+    mode: "0755"
+    remote_src: true
+
+- name: Write exporter credentials file
+  ansible.builtin.template:
+    src: my.cnf.j2
+    dest: /etc/.mysqld_exporter.cnf
+    mode: "0600"
+
+- name: Install systemd unit
+  ansible.builtin.template:
+    src: mysqld_exporter.service.j2
+    dest: /etc/systemd/system/mysqld_exporter.service
+    mode: "0644"
+  notify: restart mysqld_exporter
+
+- name: Enable and start mysqld_exporter
+  ansible.builtin.service:
+    name: mysqld_exporter
+    state: started
+    enabled: true
+    daemon_reload: true

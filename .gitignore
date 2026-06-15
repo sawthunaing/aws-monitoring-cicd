@@ -1,0 +1,21 @@
+# SSH keys - NEVER commit
+*.pem
+*.key
+id_rsa*
+
+# Ansible inventory with real IPs/passwords
+ansible/inventory/hosts.ini
+ansible/group_vars/all.yml
+
+# .NET secrets
+dotnet-app/appsettings.Development.json
+
+# Build artifacts
+dotnet-app/bin/
+dotnet-app/obj/
+dotnet-app/publish/
+dotnet-app/Migrations/
+
+# OS
+.DS_Store
+Thumbs.db

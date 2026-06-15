@@ -1,0 +1,8 @@
+# Managed by Ansible — fill in a real receiver (email / Slack / SNS)
+route:
+  receiver: "default"
+  group_by: ["alertname", "instance"]
+
+receivers:
+  - name: "default"
+    # email_configs / slack_configs / webhook_configs go here

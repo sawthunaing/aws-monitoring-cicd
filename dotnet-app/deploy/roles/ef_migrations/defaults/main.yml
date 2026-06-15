@@ -1,0 +1,4 @@
+---
+ef_bundle_src: "{{ app_artifact_src }}/efbundle"   # produced by CI build stage
+ef_bundle_dest: /opt/labapp/efbundle
+# db_host, db_name, db_migrator_user, db_migrator_password come from group_vars

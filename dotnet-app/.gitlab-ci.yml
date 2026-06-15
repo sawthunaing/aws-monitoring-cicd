@@ -1,0 +1,45 @@
+# CI/CD: build the .NET app, create an EF migration bundle, deploy via Ansible.
+# Runner: shell executor on the Ansible control node (.NET SDK + Ansible installed there).
+
+stages:
+  - build
+  - deploy
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  PUBLISH_DIR: "$CI_PROJECT_DIR/publish"
+
+build:
+  stage: build
+  tags: [shell]
+  script:
+    - dotnet restore
+    - dotnet publish -c Release -o "$PUBLISH_DIR"
+    # generate an EF migration (fresh checkout has none) and bundle it
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - dotnet tool install --global dotnet-ef || true
+    - dotnet ef migrations add Initial || echo "migration already present"
+    - dotnet ef migrations bundle --self-contained -r linux-x64 -o "$PUBLISH_DIR/efbundle" --force
+  artifacts:
+    paths:
+      - publish/
+    expire_in: 1 hour
+
+deploy:
+  stage: deploy
+  tags: [shell]
+  before_script:
+    - ansible-galaxy collection install community.mysql --force
+  script:
+    - cd deploy
+    - ansible-playbook playbooks/app-deploy.yml
+      -i inventory/hosts.ini
+      -e "app_artifact_src=$PUBLISH_DIR"
+      -e "db_host=$DB_HOST"
+      -e "db_name=$DB_NAME"
+      -e "db_user=$DB_USER"
+      -e "db_password=$DB_PASSWORD"
+      -e "db_migrator_user=$DB_MIGRATOR_USER"
+      -e "db_migrator_password=$DB_MIGRATOR_PASSWORD"
+  only:
+    - main

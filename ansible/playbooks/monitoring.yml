@@ -1,0 +1,11 @@
+---
+# Server-4: the monitoring stack itself
+- name: Monitoring server (Prometheus, AlertManager, Grafana)
+  hosts: monitoring
+  roles:
+    - role: prometheus
+      tags: [prometheus, monitoring]
+    - role: alertmanager
+      tags: [alertmanager, monitoring]
+    - role: grafana
+      tags: [grafana, monitoring]

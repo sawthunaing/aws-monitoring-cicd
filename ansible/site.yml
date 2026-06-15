@@ -1,0 +1,11 @@
+---
+# Master playbook — runs the whole lab end to end.
+#   ansible-playbook site.yml
+#
+# Or run a slice:
+#   ansible-playbook site.yml --tags monitoring
+#   ansible-playbook site.yml --limit db
+
+- import_playbook: playbooks/common.yml
+- import_playbook: playbooks/database.yml
+- import_playbook: playbooks/monitoring.yml

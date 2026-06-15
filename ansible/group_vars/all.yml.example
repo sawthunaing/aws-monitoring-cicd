@@ -1,0 +1,17 @@
+---
+# Versions pinned for the lab (override per-host if needed)
+node_exporter_version: "1.8.2"
+prometheus_version:     "2.53.0"
+alertmanager_version:   "0.27.0"
+mysqld_exporter_version: "0.15.1"
+
+# Ports
+node_exporter_port:     9100
+mysqld_exporter_port:   9104
+prometheus_port:        9090
+alertmanager_port:      9093
+grafana_port:           3000
+
+# The monitoring server's private IP — exporters are scraped FROM here.
+# Pulled automatically from the [monitoring] group.
+monitoring_host: "{{ hostvars[groups['monitoring'][0]]['ansible_host'] }}"

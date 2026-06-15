@@ -1,0 +1,10 @@
+---
+# Grafana admin login (CHANGE these — this is a public-facing dashboard)
+grafana_admin_user: admin
+grafana_admin_password: "ChangeMe_StrongPassword!"
+
+# Disable anonymous access since Grafana is exposed publicly
+grafana_allow_anonymous: false
+
+# Prometheus data retention for the lab
+prometheus_retention: "15d"

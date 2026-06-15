@@ -1,0 +1,37 @@
+---
+# Installs AlertManager, templates a config (receivers/routes),
+# installs systemd unit on :{{ alertmanager_port }}, starts it.
+- name: Download and unpack AlertManager
+  ansible.builtin.unarchive:
+    src: "https://github.com/prometheus/alertmanager/releases/download/v{{ alertmanager_version }}/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    dest: /tmp
+    remote_src: true
+
+- name: Install binary
+  ansible.builtin.copy:
+    src: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64/alertmanager"
+    dest: /usr/local/bin/alertmanager
+    mode: "0755"
+    remote_src: true
+
+- name: Create AlertManager config directory
+  ansible.builtin.file:
+    path: /etc/alertmanager
+    state: directory
+    mode: "0755"
+
+- name: Template config
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: /etc/alertmanager/alertmanager.yml
+    mode: "0644"
+  notify: restart alertmanager
+
+- name: Template config
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: /etc/alertmanager/alertmanager.yml
+    mode: "0644"
+  notify: restart alertmanager
+
+# TODO: systemd unit (mirror node_exporter pattern), enable + start

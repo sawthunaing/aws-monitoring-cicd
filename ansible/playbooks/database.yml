@@ -1,0 +1,9 @@
+---
+# MySQL + the exporter that produces slow-query / connection metrics
+- name: MySQL database server
+  hosts: db
+  roles:
+    - role: mysql
+      tags: [mysql, db]
+    - role: mysqld_exporter
+      tags: [mysqld_exporter, db, monitoring]

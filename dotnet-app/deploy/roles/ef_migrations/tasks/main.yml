@@ -1,0 +1,19 @@
+---
+- name: Ensure app directory exists for the migration bundle
+  ansible.builtin.file:
+    path: /opt/labapp
+    state: directory
+    mode: "0755"
+
+- name: Copy EF migrations bundle
+  ansible.builtin.copy:
+    src: "{{ ef_bundle_src }}"
+    dest: "{{ ef_bundle_dest }}"
+    mode: "0755"
+
+- name: Apply database migrations
+  ansible.builtin.command: >
+    {{ ef_bundle_dest }}
+    --connection "server={{ db_host }};port=3306;database={{ db_name }};user={{ db_migrator_user }};password={{ db_migrator_password }}"
+  register: ef_result
+  changed_when: "'No migrations were applied' not in ef_result.stdout"

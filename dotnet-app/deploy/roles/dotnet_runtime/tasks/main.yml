@@ -1,0 +1,26 @@
+---
+# Installs the ASP.NET Core 8 runtime on the app server (AL2023).
+# The app runs as a published framework-dependent build.
+- name: Import Microsoft GPG key
+  ansible.builtin.rpm_key:
+    key: https://packages.microsoft.com/keys/microsoft.asc
+    state: present
+
+- name: Add Microsoft package repo (AL2023 uses RHEL 9 packages)
+  ansible.builtin.yum_repository:
+    name: packages-microsoft-com-prod
+    description: Microsoft Packages
+    baseurl: https://packages.microsoft.com/rhel/9/prod/
+    gpgcheck: true
+    gpgkey: https://packages.microsoft.com/keys/microsoft.asc
+    enabled: true
+
+- name: Install ASP.NET Core runtime 8
+  ansible.builtin.package:
+    name: aspnetcore-runtime-8.0
+    state: present
+
+- name: Verify dotnet is available
+  ansible.builtin.command: dotnet --info
+  register: dotnet_info
+  changed_when: false

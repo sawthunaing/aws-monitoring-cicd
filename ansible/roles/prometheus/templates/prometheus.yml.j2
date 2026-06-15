@@ -1,0 +1,45 @@
+# Managed by Ansible
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["localhost:{{ alertmanager_port }}"]
+
+rule_files:
+  - "alert.rules.yml"
+
+scrape_configs:
+  # CPU / RAM / storage from every host running node_exporter
+  - job_name: "node"
+    static_configs:
+{% for host in groups['exporters'] %}
+      - targets: ["{{ hostvars[host]['ansible_host'] }}:{{ node_exporter_port }}"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}
+
+  # MySQL metrics (slow queries, connections, throughput)
+  - job_name: "mysql"
+    static_configs:
+{% for host in groups['db'] %}
+      - targets: ["{{ hostvars[host]['ansible_host'] }}:{{ mysqld_exporter_port }}"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}
+
+  # Prometheus scraping itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:{{ prometheus_port }}"]
+
+  # .NET app metrics (response time, request rate, errors)
+  - job_name: "dotnet-app"
+    static_configs:
+{% for host in groups['app'] %}
+      - targets: ["{{ hostvars[host]['ansible_host'] }}:5000"]
+        labels:
+          instance: "{{ host }}"
+{% endfor %}

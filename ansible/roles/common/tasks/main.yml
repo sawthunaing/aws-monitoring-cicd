@@ -1,0 +1,17 @@
+---
+- name: Update package cache
+  ansible.builtin.package:
+    update_cache: true
+
+- name: Install baseline utilities
+  ansible.builtin.package:
+    name:
+      - tar
+      - chrony      # time sync — important so metric timestamps line up
+    state: present
+
+- name: Ensure chrony (time sync) is running
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true

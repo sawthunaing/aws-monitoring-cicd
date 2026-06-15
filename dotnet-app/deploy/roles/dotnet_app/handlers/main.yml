@@ -1,0 +1,6 @@
+---
+- name: restart labapp
+  ansible.builtin.service:
+    name: "{{ app_name }}"
+    state: restarted
+    daemon_reload: true

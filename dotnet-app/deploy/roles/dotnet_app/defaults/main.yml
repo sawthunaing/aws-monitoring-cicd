@@ -1,0 +1,9 @@
+---
+app_name: labapp
+app_user: labapp
+app_dir: /opt/labapp
+app_dll: LabApp.dll
+app_port: 5000
+# These come from inventory/group_vars at deploy time:
+# app_artifact_src  - path on the runner to the published output
+# db_host, db_name, db_user, db_password

@@ -1,0 +1,31 @@
+---
+# Runs on the DB host. Uses root via /root/.my.cnf (set up by the monitoring
+# mysql role) to create the app database and two users:
+#   - app user  : CRUD only (least privilege for the running app)
+#   - migrator  : DDL rights, used only by the EF migration bundle
+- name: Ensure PyMySQL present (needed by community.mysql)
+  ansible.builtin.package:
+    name: python3-PyMySQL
+    state: present
+  ignore_errors: true
+
+- name: Create application database
+  community.mysql.mysql_db:
+    name: "{{ db_name }}"
+    state: present
+
+- name: Create app user (CRUD only)
+  community.mysql.mysql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    host: "%"
+    priv: "{{ db_name }}.*:SELECT,INSERT,UPDATE,DELETE"
+    state: present
+
+- name: Create migrator user (DDL)
+  community.mysql.mysql_user:
+    name: "{{ db_migrator_user }}"
+    password: "{{ db_migrator_password }}"
+    host: "%"
+    priv: "{{ db_name }}.*:ALL"
+    state: present
